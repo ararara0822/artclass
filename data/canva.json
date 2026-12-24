@@ -1,0 +1,18 @@
+{
+  "도움말": "캔바 링크를 차시와 연결하는 파일입니다. '학년'과 '차시번호'를 lessons.json의 차시와 똑같이 적으세요. 슬라이드를 화면 안에 바로 보여 주려면 캔바 디자인을 열었을 때 주소창의 주소(…/design/디자인ID/보기코드/view)를 그대로 '링크'에 붙여 넣으세요. 짧은 링크(canva.com/d/…)를 넣으면 '캔바에서 슬라이드 열기' 버튼으로만 나옵니다.",
+
+  "캔바자료": [
+    { "학년": 2, "차시번호": "0-1", "링크": "https://www.canva.com/design/DAGgc22YpLI/IKkU0vJ-ZKagXAYY-81vsw/view?embed" },
+    { "학년": 2, "차시번호": "2-1", "링크": "https://www.canva.com/design/DAFxACxo1AM/UDxe_910vWilLTP7N_j5wA/view?embed" },
+
+    { "학년": 3, "차시번호": "0-1", "링크": "https://www.canva.com/design/DAGgc22YpLI/IKkU0vJ-ZKagXAYY-81vsw/view?embed" },
+    { "학년": 3, "차시번호": "1-1", "링크": "https://www.canva.com/design/DAFgicV49aw/V89OiiuxKTq29jJnsNTd5Q/view?embed" },
+    { "학년": 3, "차시번호": "2-1", "링크": "https://www.canva.com/design/DAFw0JMsIb8/U7dibIpuI7VeHh8HCO1ddA/view?embed" },
+    { "학년": 3, "차시번호": "3-1", "링크": "https://www.canva.com/design/DAFJpTjRg6k/5r1lkSxpXrBNmOIrZkJbfw/view?embed" },
+    { "학년": 3, "차시번호": "3-2", "링크": "https://www.canva.com/design/DAFKyJpJyn0/1iaVav_gDq7I9TmEcQl-Wg/view?embed" },
+    { "학년": 3, "차시번호": "4-1", "링크": "https://www.canva.com/design/DAGGqGPO8kE/xNHG22QeiiA7SM4OeO89fg/view?embed" },
+    { "학년": 3, "차시번호": "4-2", "링크": "https://www.canva.com/design/DAFM7Tb36gc/0i_j0bQ-qfXxs54RR5vR_w/view?embed" },
+    { "학년": 3, "차시번호": "4-3", "링크": "https://www.canva.com/design/DAHarQO6pvI/G4GwhKZJpr1zI5K22Zn9cA/view?embed" },
+    { "학년": 3, "차시번호": "4-4", "링크": "https://www.canva.com/design/DAHbCsfLmSw/v_e5RWqRZZn0s1EAyCgmPA/view?embed" }
+  ]
+}
