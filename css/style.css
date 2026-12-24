@@ -472,21 +472,9 @@ h3 { font-size: 1.25rem; line-height: 1.4; }
 .crumb-now a { color: var(--name-1); text-decoration: none; }
 .crumb-now a:hover { text-decoration: underline; }
 
-/* 홈 탭 (바로 가기 / QR 코드) */
-.home-tabs { display: flex; gap: .5rem; margin: 2rem 0 1rem; background: var(--surface); padding: .35rem; border-radius: 999px; width: fit-content; border: 1px solid var(--line); }
-.home-tab { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 800; font-size: 1.05rem; padding: .6rem 1.3rem; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
-.home-tab:hover { color: var(--primary-dark); }
-.home-tab.active { background: var(--primary); color: #fff; }
-.home-tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-
 /* QR 코드 */
-.qr-card { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; }
 .qr-box { background: #fff; border-radius: 14px; line-height: 0; }
 .qr-box svg { width: 100%; height: auto; display: block; }
-.qr-card .qr-box { width: 220px; max-width: 100%; padding: .6rem; border: 1px solid var(--line); }
-.qr-info { flex: 1 1 240px; }
-.qr-info h2 { margin-top: 0; }
-.qr-url { font-family: ui-monospace, Consolas, monospace; color: var(--tag-text); background: var(--soft-bg); padding: .4rem .7rem; border-radius: 10px; word-break: break-all; }
 
 /* QR 크게 보기 (화면 가득) */
 .qr-overlay { position: fixed; inset: 0; z-index: 1000; background: #fff; display: flex; align-items: center; justify-content: center; padding: 2rem; }
@@ -499,3 +487,22 @@ h3 { font-size: 1.25rem; line-height: 1.4; }
 @media (orientation: landscape) { .qr-big { width: min(62vh, 88vw); } }
 .qr-close { position: absolute; top: 1rem; right: 1rem; border: 0; background: var(--primary); color: #fff; font: inherit; font-weight: 800; font-size: 1.1rem; padding: .6rem 1.2rem; border-radius: 999px; cursor: pointer; }
 body.no-scroll { overflow: hidden; }
+
+/* 상단 배너 안 QR 코드 */
+.hero.has-qr { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+.hero.has-qr::after { display: none; }   /* 팔레트 장식 대신 QR 코드가 오른쪽에 들어갑니다 */
+.hero-text { flex: 1 1 320px; min-width: 0; }
+.hero.has-qr .hero-text p { padding-right: 0; }
+.hero-qr {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .35rem;
+  background: rgba(255, 255, 255, .85); border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 20px; padding: .8rem .8rem .7rem; cursor: pointer; font: inherit; color: var(--primary-dark);
+  box-shadow: 0 6px 18px rgba(91, 110, 168, .2); transition: transform .15s, box-shadow .15s;
+}
+.hero-qr:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 24px rgba(91, 110, 168, .3); }
+.hero-qr:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.hero-qr .qr-box { width: 150px; padding: .3rem; }
+.hero-qr-label { font-weight: 800; font-size: 1rem; display: inline-flex; align-items: center; gap: .3rem; }
+.hero-qr-zoom { font-size: .85rem; color: var(--muted); font-weight: 600; }
+@media (min-width: 700px) { .hero-qr .qr-box { width: 170px; } }
+@media (max-width: 699px) { .hero.has-qr { justify-content: center; } .hero-qr .qr-box { width: 130px; } }

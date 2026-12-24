@@ -38,40 +38,27 @@ startPage("home", async (main, site) => {
     : "";
 
   main.innerHTML = `
-    <section class="hero">
-      <span class="hero-badge">WELCOME ${icon("wave")}</span>
-      <h1>${nameHtml}</h1>
-      <p>${escapeHtml(site["사이트소개"] || "")}</p>
+    <section class="hero has-qr">
+      <div class="hero-text">
+        <span class="hero-badge">WELCOME ${icon("wave")}</span>
+        <h1>${nameHtml}</h1>
+        <p>${escapeHtml(site["사이트소개"] || "")}</p>
+      </div>
+      <button type="button" class="hero-qr" id="qr-zoom" aria-label="사이트 QR 코드 크게 보기">
+        <span class="qr-box" id="qr-small"></span>
+        <span class="hero-qr-label">${icon("phone")} QR로 들어오기</span>
+        <span class="hero-qr-zoom">🔍 눌러서 크게 보기</span>
+      </button>
     </section>
 
     ${weekHtml}
 
-    <div class="home-tabs" role="tablist" aria-label="홈 메뉴">
-      <button type="button" class="home-tab" role="tab" id="tab-menu" aria-controls="panel-menu">${icon("house")} 바로 가기</button>
-      <button type="button" class="home-tab" role="tab" id="tab-qr" aria-controls="panel-qr">${icon("phone")} QR 코드</button>
-    </div>
-
-    <section id="panel-menu" role="tabpanel" aria-labelledby="tab-menu">
-      <nav class="menu-grid" aria-label="메뉴 바로 가기">
-        <a class="menu-btn c1" href="materials.html"><span class="icon" aria-hidden="true">${icon("books")}</span>수업 자료<small>주제별 프레젠테이션 · 활동지 · 퀴즈</small></a>
-        <a class="menu-btn c3" href="gallery.html"><span class="icon" aria-hidden="true">${icon("picture")}</span>작품 갤러리<small>친구들 작품 감상</small></a>
-        <a class="menu-btn c5" href="reading.html"><span class="icon" aria-hidden="true">${icon("openbook")}</span>독서 활동<small>미술 상식 UP 기록</small></a>
-      </nav>
-    </section>
-
-    <section id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" hidden>
-      <div class="card qr-card">
-        <div class="qr-box" id="qr-small"></div>
-        <div class="qr-info">
-          <h2>${icon("phone")} 사이트 바로 들어오기</h2>
-          <p>${escapeHtml(qrNote)}</p>
-          <p class="qr-url">${escapeHtml(siteUrl)}</p>
-          <div class="btn-row">
-            <button type="button" class="btn" id="qr-zoom">🔍 크게 보기</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <h2>바로 가기</h2>
+    <nav class="menu-grid" aria-label="메뉴 바로 가기">
+      <a class="menu-btn c1" href="materials.html"><span class="icon" aria-hidden="true">${icon("books")}</span>수업 자료<small>주제별 프레젠테이션 · 활동지 · 퀴즈</small></a>
+      <a class="menu-btn c3" href="gallery.html"><span class="icon" aria-hidden="true">${icon("picture")}</span>작품 갤러리<small>친구들 작품 감상</small></a>
+      <a class="menu-btn c5" href="reading.html"><span class="icon" aria-hidden="true">${icon("openbook")}</span>독서 활동<small>미술 상식 UP 기록</small></a>
+    </nav>
 
     <div class="qr-overlay" id="qr-overlay" hidden role="dialog" aria-modal="true" aria-label="QR 코드 크게 보기">
       <button type="button" class="qr-close" id="qr-close" aria-label="닫기">✕ 닫기</button>
@@ -82,21 +69,6 @@ startPage("home", async (main, site) => {
         <p class="qr-big-url">${escapeHtml(siteUrl)}</p>
       </div>
     </div>`;
-
-  /* ---------- 탭 (바로 가기 / QR 코드) ---------- */
-  const tabs = { menu: main.querySelector("#tab-menu"), qr: main.querySelector("#tab-qr") };
-  const panels = { menu: main.querySelector("#panel-menu"), qr: main.querySelector("#panel-qr") };
-  function selectTab(key) {
-    Object.keys(tabs).forEach(k => {
-      const on = k === key;
-      tabs[k].classList.toggle("active", on);
-      tabs[k].setAttribute("aria-selected", on ? "true" : "false");
-      panels[k].hidden = !on;
-    });
-  }
-  tabs.menu.addEventListener("click", () => { selectTab("menu"); history.replaceState(null, "", location.pathname + location.search); });
-  tabs.qr.addEventListener("click", () => { selectTab("qr"); history.replaceState(null, "", "#qr"); });
-  selectTab(location.hash === "#qr" ? "qr" : "menu");
 
   /* ---------- QR 코드 그리기 (주소는 data/site.json의 "사이트주소") ---------- */
   function drawQr(holder) {
@@ -124,6 +96,7 @@ startPage("home", async (main, site) => {
   function closeBig() {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    if (location.hash === "#qr") history.replaceState(null, "", location.pathname + location.search);
     document.body.classList.remove("no-scroll");
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     zoomBtn.focus();
@@ -132,6 +105,12 @@ startPage("home", async (main, site) => {
   overlay.querySelector("#qr-close").addEventListener("click", closeBig);
   overlay.addEventListener("click", e => { if (e.target === overlay) closeBig(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); });
+  // 주소 끝이 #qr이면 처음부터 QR 코드를 크게 띄웁니다. (TV·프로젝터용)
+  if (location.hash === "#qr") {
+    drawQr(overlay.querySelector("#qr-big"));
+    overlay.hidden = false;
+    document.body.classList.add("no-scroll");
+  }
   // 전체 화면에서 Esc로 빠져나오면 크게 보기도 닫습니다.
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) closeBig(); });
 });
