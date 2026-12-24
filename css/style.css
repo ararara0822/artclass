@@ -567,3 +567,57 @@ body.no-scroll { overflow: hidden; }
   .hero { padding: .75rem 1.8rem; }
   .hero-qr .qr-box { width: 66px; }
 }
+
+/* ================= 수업 도구 (확대 · 판서 · 캡처) ================= */
+.tl-dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 2000; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.tl-dock button, .tl-penbar button, .tl-edbar button {
+  font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--text);
+  border-radius: 999px; display: inline-flex; align-items: center; gap: .35rem; font-weight: 700;
+}
+.tl-main { padding: .55rem 1rem; box-shadow: 0 6px 18px rgba(52, 54, 63, .18); font-size: .95rem; }
+.tl-main:hover, .tl-menu button:hover { border-color: var(--primary); color: var(--primary-dark); }
+.tl-menu { display: flex; flex-direction: column; gap: .4rem; align-items: stretch; }
+.tl-menu[hidden] { display: none; }
+.tl-menu button { padding: .5rem .9rem; box-shadow: 0 4px 12px rgba(52, 54, 63, .14); font-size: .95rem; }
+.tl-menu button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tl-dock button:focus-visible, .tl-penbar button:focus-visible, .tl-edbar button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 699px) { .tl-dock { display: none; } }   /* 휴대폰에서는 숨김 (선생님 컴퓨터용) */
+@media print { .tl-dock, .tl-toast { display: none; } }
+
+/* 확대 중 */
+#zoom-root { transition: transform .08s linear; }
+html.tl-zooming, html.tl-zooming body { overflow: hidden; }
+html.tl-capturing .tl-dock, html.tl-capturing .tl-toast, html.tl-capturing .tl-penbar { visibility: hidden; }
+
+/* 판서 */
+.tl-board { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1900; cursor: crosshair; touch-action: none; }
+.tl-board[hidden], .tl-penbar[hidden] { display: none; }
+.tl-penbar {
+  position: fixed; left: 50%; top: .8rem; transform: translateX(-50%); z-index: 1950;
+  display: flex; align-items: center; gap: .3rem; padding: .35rem .5rem; flex-wrap: wrap; justify-content: center;
+  background: rgba(255, 255, 255, .96); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 18px rgba(52, 54, 63, .2);
+}
+.tl-penbar button, .tl-edbar button { padding: .35rem .6rem; font-size: .9rem; }
+.tl-penbar button.on, .tl-edbar button.on { background: var(--primary-soft); border-color: var(--primary); }
+.tl-color { width: 1.7rem; height: 1.7rem; padding: 0 !important; background: var(--c) !important; border: 2px solid #fff !important; box-shadow: 0 0 0 1px #aaa; }
+.tl-color.on { box-shadow: 0 0 0 3px var(--primary); }
+.tl-sep { width: 1px; height: 1.4rem; background: var(--line); margin: 0 .15rem; }
+
+/* 알림 */
+.tl-toast {
+  position: fixed; left: 50%; bottom: 1.4rem; transform: translate(-50%, 1rem); z-index: 2200;
+  background: rgba(40, 42, 54, .92); color: #fff; padding: .6rem 1.1rem; border-radius: 999px; font-weight: 600; font-size: .95rem;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 92vw; text-align: center;
+}
+.tl-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 캡처 편집기 */
+.tl-editor { position: fixed; inset: 0; z-index: 2100; background: #2a2c38; display: flex; flex-direction: column; }
+.tl-edbar { display: flex; align-items: center; gap: .35rem; padding: .6rem .8rem; background: #fff; flex-wrap: wrap; }
+.tl-edbar .tl-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tl-grow { flex: 1; }
+.tl-stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow: hidden; }
+.tl-canvas { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); cursor: crosshair; touch-action: none; }
+.tl-crop { position: absolute; border: 2px dashed #fff; background: rgba(91, 110, 168, .25); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35); pointer-events: none; }
+.tl-crop[hidden] { display: none; }
+.tl-edhint { margin: 0; padding: .5rem 1rem .8rem; color: #e8e8f2; text-align: center; font-size: .92rem; }
