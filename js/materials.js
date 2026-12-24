@@ -66,8 +66,12 @@ const WORKSHEET_TYPES = {
   canva:  { badge: "🎨 캔바 템플릿", inline: false, hint: "새 창에서 캔바가 열려요. [템플릿 사용] 또는 [사본 만들기]를 누른 뒤 작성하세요." },
   form:   { badge: "📋 구글 폼",     inline: true,  hint: "" },
   padlet: { badge: "📌 패들렛",      inline: true,  hint: "" },
-  link:   { badge: "🔗 링크",        inline: false, hint: "" }
+  link:   { badge: "🔗 링크",        inline: false, hint: "" },
+  site:   { badge: "✏️ 사이트에서 작성", inline: true, hint: "" }
 };
+// 사이트 활동지(data/forms.json)와 제출 주소 — 페이지를 열 때 채워집니다.
+let SITE_FORMS = {};
+let SUBMIT_URL = "";
 const pdfOf = l => String(l["활동지PDF"] || l["활동지"] || "").trim();
 const linkOf = l => String(l["활동지링크"] || "").trim();
 const hasWorksheet = l => !!(pdfOf(l) || linkOf(l));
@@ -77,10 +81,16 @@ function worksheetHtml(lesson, key) {
   const pdf = pdfOf(lesson);
   const type = worksheetType(lesson["활동지방식"], link);
   const info = WORKSHEET_TYPES[type];
-  const { embed, open } = toEmbedLink(link);
+  // 사이트 활동지: 링크 칸에 적은 이름으로 forms.json에서 찾습니다.
+  const siteForm = type === "site" && SITE_FORMS[link] ? link : "";
+  const { embed, open } = type === "site"
+    ? { embed: siteForm ? "site" : "", open: siteForm ? "site" : "" }
+    : toEmbedLink(link);
 
   let writeBtn;
-  if (!link || !open) {
+  if (type === "site" && !siteForm) {
+    writeBtn = `<span class="btn disabled" aria-disabled="true">활동지 준비 중</span>`;
+  } else if (!link || !open) {
     writeBtn = pdf ? "" : `<span class="btn disabled" aria-disabled="true">활동지 준비 중</span>`;
   } else if (info && info.inline && embed) {
     writeBtn = `<button type="button" class="btn ws-toggle" data-key="${key}" aria-expanded="false"
@@ -100,7 +110,7 @@ function worksheetHtml(lesson, key) {
       ${info && info.hint && link ? `<small class="ws-hint">${info.hint}</small>` : ""}
       <div class="btn-row ws-buttons">${writeBtn}${pdfBtn}</div>
       ${info && info.inline && embed ? `
-        <div class="ws-panel" id="ws-panel-${key}" hidden
+        <div class="ws-panel" id="ws-panel-${key}" hidden ${siteForm ? `data-form="${escapeHtml(siteForm)}"` : ""}
              data-embed="${escapeHtml(embed)}" data-open="${escapeHtml(open)}"
              data-title="${escapeHtml((lesson["제목"] || "") + " 활동지")}"></div>` : ""}
     </div>`;
@@ -113,7 +123,10 @@ function bindWorksheetToggles(root) {
       const panel = root.querySelector(`#ws-panel-${btn.dataset.key}`);
       if (!panel) return;
       const opening = panel.hidden;
-      if (opening && !panel.dataset.loaded) {
+      if (opening && !panel.dataset.loaded && panel.dataset.form) {
+        renderSiteForm(panel, SITE_FORMS[panel.dataset.form], SUBMIT_URL, btn.dataset.key);
+        panel.dataset.loaded = "1";
+      } else if (opening && !panel.dataset.loaded) {
         panel.innerHTML = `
           <iframe class="ws-frame" src="${escapeHtml(panel.dataset.embed)}" title="${escapeHtml(panel.dataset.title)}"
                   allow="camera;microphone;clipboard-write" allowfullscreen></iframe>
@@ -228,9 +241,12 @@ function runQuiz(box, quiz, onExit) {
 
 /* ---------- 페이지 ---------- */
 startPage("materials", async (main, site) => {
-  const [lessonData, canvaData, quizData] = await Promise.all([
-    loadData("lessons.json"), loadData("canva.json"), loadData("quiz.json")
+  const [lessonData, canvaData, quizData, formData, readingData] = await Promise.all([
+    loadData("lessons.json"), loadData("canva.json"), loadData("quiz.json"),
+    loadData("forms.json"), loadData("reading.json")
   ]);
+  SITE_FORMS = (formData && formData["활동지목록"]) || {};
+  SUBMIT_URL = String((readingData && readingData["제출주소"]) || "").trim();
   const lessons = asList(lessonData["차시목록"]);
   const canva = asList(canvaData["캔바자료"]);
   const quizzes = asList(quizData["퀴즈목록"]).filter(q => asList(q["문제들"]).length);

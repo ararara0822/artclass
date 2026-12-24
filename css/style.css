@@ -433,3 +433,33 @@ h3 { font-size: 1.25rem; line-height: 1.4; }
 .folder-body .slide-frame { max-width: 900px; }
 .quiz-part { display: grid; gap: .9rem; scroll-margin-top: 110px; }
 .quiz-part .quiz-box h2 { margin-top: 0; }
+
+/* ---------- 사이트 활동지 (forms.json) ---------- */
+.ws-panel .sf-form { display: grid; gap: 1.1rem; margin-top: .8rem; padding: 1.3rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.sf-head h3 { margin: 0 0 .4rem; font-size: 1.3rem; color: var(--name-1); }
+.sf-head p { margin: 0 0 .4rem; line-height: 1.7; }
+.sf-section { border-top: 3px solid var(--purple-soft); padding-top: .9rem; }
+.sf-section h3 { margin: 0 0 .2rem; font-size: 1.15rem; }
+.sf-field { display: grid; gap: .4rem; padding: .7rem .8rem; border-radius: 14px; }
+.sf-field.rd-missing { background: var(--wrong-soft); }
+.sf-label { font-weight: 700; }
+.sf-req { color: #c0392b; font-weight: 800; }
+.sf-help { color: var(--muted); line-height: 1.5; }
+.sf-text { width: 100%; }
+.sf-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sf-choice {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .35rem .8rem;
+  border: 2px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font-weight: 600;
+}
+.sf-choice:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.sf-choice input[type="radio"], .sf-choice input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--primary); }
+.sf-other .rd-blank { min-width: 9em; }
+.sf-photo-btn { justify-self: start; cursor: pointer; }
+.sf-thumbs { display: flex; flex-wrap: wrap; gap: .6rem; }
+.sf-thumb { position: relative; margin: 0; width: 110px; height: 110px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.sf-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.sf-thumb-del {
+  position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%;
+  border: 0; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; cursor: pointer;
+}
+@media (max-width: 700px) { .ws-panel .sf-form { padding: 1rem .8rem; } .sf-field { padding: .6rem .3rem; } }

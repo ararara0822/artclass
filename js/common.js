@@ -256,6 +256,7 @@ function toEmbedLink(raw) {
 /* 활동지 방식 이름을 알아듣기 쉽게 정리합니다. 비어 있으면 링크 주소로 짐작해요. */
 function worksheetType(typeText, link) {
   const t = String(typeText || "").replace(/\s/g, "").toLowerCase();
+  if (/사이트|site/.test(t)) return "site";
   if (/캔바|canva/.test(t)) return "canva";
   if (/구글|폼|form|google/.test(t)) return "form";
   if (/패들렛|padlet/.test(t)) return "padlet";
