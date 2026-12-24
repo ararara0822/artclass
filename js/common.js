@@ -19,7 +19,8 @@ const ICONS = {
   hourglass: ["Hourglass%20done/3D/hourglass_done_3d.png", "⏳"],
   wave:      ["Waving%20hand/Default/3D/waving_hand_3d_default.png", "👋"],
   openbook:  ["Open%20book/3D/open_book_3d.png", "📖"],
-  check:     ["Check%20mark%20button/3D/check_mark_button_3d.png", "✅"]
+  check:     ["Check%20mark%20button/3D/check_mark_button_3d.png", "✅"],
+  phone:     ["Mobile%20phone/3D/mobile_phone_3d.png", "📱"]
 };
 function icon(name) {
   const item = ICONS[name];

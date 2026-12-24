@@ -471,3 +471,31 @@ h3 { font-size: 1.25rem; line-height: 1.4; }
 .sub-card .tag { align-self: flex-start; }
 .crumb-now a { color: var(--name-1); text-decoration: none; }
 .crumb-now a:hover { text-decoration: underline; }
+
+/* 홈 탭 (바로 가기 / QR 코드) */
+.home-tabs { display: flex; gap: .5rem; margin: 2rem 0 1rem; background: var(--surface); padding: .35rem; border-radius: 999px; width: fit-content; border: 1px solid var(--line); }
+.home-tab { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 800; font-size: 1.05rem; padding: .6rem 1.3rem; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+.home-tab:hover { color: var(--primary-dark); }
+.home-tab.active { background: var(--primary); color: #fff; }
+.home-tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* QR 코드 */
+.qr-card { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; }
+.qr-box { background: #fff; border-radius: 14px; line-height: 0; }
+.qr-box svg { width: 100%; height: auto; display: block; }
+.qr-card .qr-box { width: 220px; max-width: 100%; padding: .6rem; border: 1px solid var(--line); }
+.qr-info { flex: 1 1 240px; }
+.qr-info h2 { margin-top: 0; }
+.qr-url { font-family: ui-monospace, Consolas, monospace; color: var(--tag-text); background: var(--soft-bg); padding: .4rem .7rem; border-radius: 10px; word-break: break-all; }
+
+/* QR 크게 보기 (화면 가득) */
+.qr-overlay { position: fixed; inset: 0; z-index: 1000; background: #fff; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.qr-overlay[hidden] { display: none; }
+.qr-big-wrap { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.qr-big { width: min(80vh, 88vw); }
+.qr-big-name { margin: 1rem 0 .2rem; font-size: clamp(1.6rem, 4vw, 3rem); font-weight: 900; color: var(--primary-dark); line-height: 1.2; }
+.qr-big-note { margin: 0; font-size: clamp(1rem, 2.2vw, 1.6rem); color: var(--text); line-height: 1.4; }
+.qr-big-url { margin: .4rem 0 0; font-size: clamp(.9rem, 1.6vw, 1.2rem); color: var(--muted); word-break: break-all; line-height: 1.4; }
+@media (orientation: landscape) { .qr-big { width: min(62vh, 88vw); } }
+.qr-close { position: absolute; top: 1rem; right: 1rem; border: 0; background: var(--primary); color: #fff; font: inherit; font-weight: 800; font-size: 1.1rem; padding: .6rem 1.2rem; border-radius: 999px; cursor: pointer; }
+body.no-scroll { overflow: hidden; }
