@@ -76,6 +76,24 @@ const pdfOf = l => String(l["활동지PDF"] || l["활동지"] || "").trim();
 const linkOf = l => String(l["활동지링크"] || "").trim();
 const hasWorksheet = l => !!(pdfOf(l) || linkOf(l));
 
+/* 참고 링크: lessons.json의 "참고링크" [{ "이름", "주소", "설명" }] → 프레젠테이션 아래에 새 창 링크로 보여 줍니다. */
+function refLinksHtml(lesson) {
+  const links = asList(lesson["참고링크"])
+    .filter(x => x && /^https?:\/\//i.test(String(x["주소"] || "").trim()));
+  if (!links.length) return "";
+  return `
+    <div class="ref-links">
+      ${links.map(x => `
+        <a class="ref-link" href="${escapeHtml(String(x["주소"]).trim())}" target="_blank" rel="noopener">
+          <span class="ref-icon" aria-hidden="true">🔗</span>
+          <span class="ref-text">
+            <strong>${escapeHtml(x["이름"] || x["주소"])} ↗</strong>
+            ${x["설명"] ? `<small>${escapeHtml(x["설명"])}</small>` : ""}
+          </span>
+        </a>`).join("")}
+    </div>`;
+}
+
 function worksheetHtml(lesson, key) {
   const link = linkOf(lesson);
   const pdf = pdfOf(lesson);
@@ -400,6 +418,7 @@ startPage("materials", async (main, site) => {
                   ? slides.map(s => `${s["제목"] ? `<strong>${escapeHtml(s["제목"])}</strong>` : ""}${slideHtml(s["링크"], l["제목"])}`).join("")
                   : slideHtml("", l["제목"])}
               </div>
+              ${refLinksHtml(l)}
               ${worksheetHtml(l, lessons.indexOf(l))}
             </article>`;
         }).join("")}

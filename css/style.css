@@ -506,3 +506,17 @@ body.no-scroll { overflow: hidden; }
 .hero-qr-zoom { font-size: .85rem; color: var(--muted); font-weight: 600; }
 @media (min-width: 700px) { .hero-qr .qr-box { width: 170px; } }
 @media (max-width: 699px) { .hero.has-qr { justify-content: center; } .hero-qr .qr-box { width: 130px; } }
+
+/* 참고 링크 (프레젠테이션 아래) */
+.ref-links { display: flex; flex-direction: column; gap: .6rem; margin: .2rem 0 1rem; }
+.ref-link {
+  display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem;
+  background: var(--blue-soft); border: 1px solid var(--line); border-radius: 14px;
+  color: var(--text); text-decoration: none; transition: transform .15s, box-shadow .15s;
+}
+.ref-link:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(79, 122, 168, .18); }
+.ref-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ref-icon { font-size: 1.5rem; line-height: 1; }
+.ref-text { display: flex; flex-direction: column; }
+.ref-text strong { color: var(--tag-text); font-size: 1.05rem; }
+.ref-text small { color: var(--muted); font-size: .92rem; }
