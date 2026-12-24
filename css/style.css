@@ -536,3 +536,22 @@ body.no-scroll { overflow: hidden; }
   .hero h1 { font-size: 2.7rem; }
   .hero-qr .qr-box { width: 118px; }
 }
+
+/* 상단 배너 1/2 크기 (위 설정을 덮어씁니다) */
+.hero { padding: .9rem 1.1rem; margin-bottom: 1.2rem; border-radius: 20px; }
+.hero-badge { margin-bottom: .25rem; padding: .1rem .7rem; font-size: .75rem; }
+.hero h1 { font-size: 1.6rem; margin-bottom: .2rem; }
+.hero p { font-size: .9rem; line-height: 1.45; }
+.hero.has-qr { gap: .9rem; flex-wrap: nowrap; }
+.hero-text { flex: 1 1 auto; }
+.hero-qr { padding: .35rem .4rem .3rem; border-radius: 12px; gap: .1rem; }
+.hero-qr .qr-box { width: 72px; padding: .15rem; }
+.hero-qr-label { font-size: .72rem; }
+.hero-qr-label img { width: 1em; height: 1em; }
+.hero-qr-zoom { display: none; }
+@media (min-width: 700px) {
+  .hero { padding: 1rem 1.8rem; }
+  .hero h1 { font-size: 2rem; }
+  .hero-qr .qr-box { width: 80px; }
+}
+@media (max-width: 699px) { .hero.has-qr { justify-content: space-between; } }
