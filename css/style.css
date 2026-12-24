@@ -520,3 +520,19 @@ body.no-scroll { overflow: hidden; }
 .ref-text { display: flex; flex-direction: column; }
 .ref-text strong { color: var(--tag-text); font-size: 1.05rem; }
 .ref-text small { color: var(--muted); font-size: .92rem; }
+
+/* 상단 배너 크기 줄이기 (위 설정을 덮어씁니다) */
+.hero { padding: 1.5rem 1.3rem 1.6rem; margin-bottom: 1.4rem; border-radius: 24px; }
+.hero-badge { margin-bottom: .5rem; padding: .2rem .85rem; font-size: .85rem; }
+.hero h1 { font-size: 2.1rem; margin-bottom: .4rem; }
+.hero p { font-size: 1.02rem; }
+.hero.has-qr { gap: 1.1rem; }
+.hero-qr { padding: .55rem .6rem .5rem; border-radius: 16px; gap: .2rem; }
+.hero-qr .qr-box { width: 104px; }
+.hero-qr-label { font-size: .9rem; }
+.hero-qr-zoom { font-size: .78rem; }
+@media (min-width: 700px) {
+  .hero { padding: 1.9rem 2.4rem 2rem; }
+  .hero h1 { font-size: 2.7rem; }
+  .hero-qr .qr-box { width: 118px; }
+}
