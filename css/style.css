@@ -621,3 +621,48 @@ html.tl-capturing .tl-dock, html.tl-capturing .tl-toast, html.tl-capturing .tl-p
 .tl-crop { position: absolute; border: 2px dashed #fff; background: rgba(91, 110, 168, .25); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35); pointer-events: none; }
 .tl-crop[hidden] { display: none; }
 .tl-edhint { margin: 0; padding: .5rem 1rem .8rem; color: #e8e8f2; text-align: center; font-size: .92rem; }
+
+/* 번호 도장 버튼 */
+.tl-num-next { font-size: 1.15em; line-height: 1; color: var(--wrong); }
+.tl-penbar button span, .tl-edbar button span { font-size: .85rem; }
+
+/* 타이머 (화면 위에 떠 있음) */
+.tl-timer {
+  position: fixed; top: 4.6rem; right: 1rem; z-index: 1960; width: 300px;
+  background: rgba(255, 255, 255, .97); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(52, 54, 63, .25); padding: .6rem .8rem .8rem; user-select: none;
+}
+.tl-timer[hidden] { display: none; }
+.tl-timer-head { display: flex; align-items: center; gap: .3rem; cursor: move; padding-bottom: .2rem; color: var(--primary-dark); }
+.tl-timer button {
+  font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--text);
+  border-radius: 999px; padding: .3rem .6rem; font-weight: 700; font-size: .85rem;
+}
+.tl-timer button:hover { border-color: var(--primary); color: var(--primary-dark); }
+.tl-timer button.tl-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.tl-timer button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.tl-timer-time { white-space: nowrap;
+  font-family: ui-monospace, "Consolas", monospace; font-weight: 800; text-align: center;
+  font-size: 3.4rem; line-height: 1.1; color: var(--name-deep, #2b2f45); cursor: pointer; letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+.tl-timer-bar { height: 8px; border-radius: 999px; background: var(--soft-bg); overflow: hidden; margin: .3rem 0 .6rem; }
+.tl-timer-bar span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--primary), #8fa4e0); transition: width .25s linear; }
+.tl-timer-row { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; margin-top: .35rem; }
+.tl-timer.warn .tl-timer-time { color: var(--wrong); }
+.tl-timer.warn .tl-timer-bar span { background: var(--wrong); }
+.tl-timer.done { animation: tl-flash .8s ease-in-out infinite alternate; }
+.tl-timer.done .tl-timer-time { color: var(--wrong); }
+@keyframes tl-flash { from { background: #fff; } to { background: #ffe1df; } }
+/* 크게 보기: 화면 가운데에 크게 */
+.tl-timer.big {
+  top: 50% !important; left: 50% !important; right: auto !important; transform: translate(-50%, -50%);
+  width: min(94vw, 1100px); max-height: 96vh; padding: 1rem 1.6rem 1.4rem; border-radius: 28px;
+}
+.tl-timer.big .tl-timer-head { cursor: default; font-size: 1.3rem; }
+.tl-timer.big .tl-timer-time { font-size: clamp(3.5rem, min(17vw, 30vh), 16rem); white-space: nowrap; }
+.tl-timer.big .tl-timer-bar { height: 16px; }
+.tl-timer.big button { font-size: 1.1rem; padding: .5rem 1rem; }
+html.tl-zooming .tl-timer { transform: none; }
+html.tl-zooming .tl-timer.big { transform: translate(-50%, -50%); }
+@media print { .tl-timer { display: none; } }
