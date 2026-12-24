@@ -44,10 +44,8 @@ startPage("home", async (main, site) => {
 
     <h2>바로 가기</h2>
     <nav class="menu-grid" aria-label="메뉴 바로 가기">
-      <a class="menu-btn c1" href="materials.html"><span class="icon" aria-hidden="true">${icon("books")}</span>자료실<small>차시별 수업 슬라이드</small></a>
-      <a class="menu-btn c2" href="worksheets.html"><span class="icon" aria-hidden="true">${icon("memo")}</span>활동지<small>차시별 활동지 작성</small></a>
+      <a class="menu-btn c1" href="materials.html"><span class="icon" aria-hidden="true">${icon("books")}</span>수업 자료<small>주제별 프레젠테이션 · 활동지 · 퀴즈</small></a>
       <a class="menu-btn c3" href="gallery.html"><span class="icon" aria-hidden="true">${icon("picture")}</span>작품 갤러리<small>친구들 작품 감상</small></a>
       <a class="menu-btn c5" href="reading.html"><span class="icon" aria-hidden="true">${icon("openbook")}</span>독서 활동<small>미술 상식 UP 기록</small></a>
-      <a class="menu-btn c4" href="quiz.html"><span class="icon" aria-hidden="true">${icon("question")}</span>퀴즈<small>배운 내용 확인</small></a>
     </nav>`;
 });

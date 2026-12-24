@@ -30,11 +30,9 @@ function icon(name) {
 
 const MENU = [
   { page: "home",       href: "index.html",      icon: "house",    label: "홈" },
-  { page: "materials",  href: "materials.html",  icon: "books",    label: "자료실" },
-  { page: "worksheets", href: "worksheets.html", icon: "memo",     label: "활동지" },
+  { page: "materials",  href: "materials.html",  icon: "books",    label: "수업 자료" },
   { page: "gallery",    href: "gallery.html",    icon: "picture",  label: "작품 갤러리", short: "갤러리" },
-  { page: "reading",    href: "reading.html",    icon: "openbook", label: "독서 활동", short: "독서" },
-  { page: "quiz",       href: "quiz.html",       icon: "question", label: "퀴즈" }
+  { page: "reading",    href: "reading.html",    icon: "openbook", label: "독서 활동", short: "독서" }
 ];
 
 /* 글자를 화면에 안전하게 넣기 위해 특수문자를 바꿉니다. */
