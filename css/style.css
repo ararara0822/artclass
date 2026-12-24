@@ -463,3 +463,11 @@ h3 { font-size: 1.25rem; line-height: 1.4; }
   border: 0; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; cursor: pointer;
 }
 @media (max-width: 700px) { .ws-panel .sf-form { padding: 1rem .8rem; } .sf-field { padding: .6rem .3rem; } }
+
+/* 소주제 폴더 */
+.topic-sub { font-weight: 700; color: var(--name-1); font-size: .95rem; }
+.sub-grid { margin-bottom: 1.4rem; }
+.sub-card { min-height: 150px; }
+.sub-card .tag { align-self: flex-start; }
+.crumb-now a { color: var(--name-1); text-decoration: none; }
+.crumb-now a:hover { text-decoration: underline; }

@@ -240,6 +240,8 @@ function runQuiz(box, quiz, onExit) {
 }
 
 /* ---------- 페이지 ---------- */
+/* 화면 단계: 대주제 폴더 목록 → 대주제 폴더(소주제 폴더들 + 대주제 퀴즈) → 소주제 폴더(차시별 프레젠테이션·활동지 + 소주제 퀴즈)
+   주소 끝: #topic=대주제  또는  #topic=대주제&sub=소주제  (뒤로 가기 버튼으로 한 단계씩 돌아갑니다) */
 startPage("materials", async (main, site) => {
   const [lessonData, canvaData, quizData, formData, readingData] = await Promise.all([
     loadData("lessons.json"), loadData("canva.json"), loadData("quiz.json"),
@@ -253,11 +255,18 @@ startPage("materials", async (main, site) => {
   const grades = gradeList(site);
 
   const topicOf = item => String(item["주제"] || item["단원"] || "기타").trim();
-  const lessonsIn = (grade, topic) => lessons.filter(l => inGrade(l, grade) && topicOf(l) === topic);
-  const quizzesIn = (grade, topic) => quizzes.filter(q => inGrade(q, grade) && topicOf(q) === topic);
+  // 소주제가 비어 있으면 차시 제목이 소주제 폴더 이름이 됩니다.
+  const subOf = item => String(item["소주제"] || item["제목"] || "기타").trim();
+  const lessonsIn = (grade, topic, sub) => lessons.filter(l =>
+    inGrade(l, grade) && topicOf(l) === topic && (sub === undefined || subOf(l) === sub));
+  const quizzesIn = (grade, topic, sub) => quizzes.filter(q =>
+    inGrade(q, grade) && topicOf(q) === topic && String(q["소주제"] || "").trim() === (sub || ""));
+  const allQuizzesIn = (grade, topic) => quizzes.filter(q => inGrade(q, grade) && topicOf(q) === topic);
   const topicsOf = grade => [...new Set(lessons.filter(l => inGrade(l, grade)).map(topicOf))];
+  const subsOf = (grade, topic) => [...new Set(lessonsIn(grade, topic).map(subOf))];
   const slidesOf = (lesson, grade) =>
     canva.filter(c => String(c["차시번호"]) === String(lesson["차시번호"] || "") && inGrade(c, grade));
+  const countSlides = ls => ls.filter(l => slidesOf(l, grade).length).length;
 
   main.innerHTML = `
     <h1 class="page-title">${icon("books")} 수업 자료</h1>
@@ -268,14 +277,58 @@ startPage("materials", async (main, site) => {
   const desc = main.querySelector("#page-desc");
   let grade = null;
 
-  const hashTopic = () => {
-    const m = location.hash.match(/^#topic=(.+)$/);
-    return m ? decodeURIComponent(m[1]) : "";
+  const readHash = () => {
+    const p = new URLSearchParams(location.hash.slice(1));
+    return { topic: p.get("topic") || "", sub: p.get("sub") || "" };
   };
+  const hashFor = (topic, sub) =>
+    "#topic=" + encodeURIComponent(topic) + (sub ? "&sub=" + encodeURIComponent(sub) : "");
 
-  /* 1) 주제 폴더 목록 */
-  function showFolders() {
-    desc.textContent = "내 학년을 고르고, 공부할 주제 폴더를 눌러 보세요. 폴더 안에 프레젠테이션 · 활동지 · 퀴즈가 들어 있어요.";
+  const metaHtml = (ls, qz) => `
+    <span class="topic-meta">
+      <span>${icon("computer")} 프레젠테이션 ${countSlides(ls)}</span>
+      <span>${icon("memo")} 활동지 ${ls.filter(hasWorksheet).length}</span>
+      <span>${icon("question")} 퀴즈 ${qz}</span>
+    </span>`;
+
+  function crumbs(topic, sub) {
+    return `
+      <nav class="crumbs" aria-label="현재 위치">
+        <a href="${sub ? hashFor(topic) : "#"}" class="btn secondary crumb-back">← ${sub ? escapeHtml(topic) : "주제 목록"}</a>
+        <span class="crumb-now">
+          <a href="#">📁 ${grade}학년</a> ›
+          ${sub ? `<a href="${hashFor(topic)}">${escapeHtml(topic)}</a> › <span>📂 ${escapeHtml(sub)}</span>`
+                : `<span>📂 ${escapeHtml(topic)}</span>`}
+        </span>
+      </nav>`;
+  }
+
+  /* 퀴즈 목록(+ 그 자리에서 풀기) */
+  function mountQuizzes(holder, list, area) {
+    function draw() {
+      holder.innerHTML = list.length ? `
+        <div class="grid cols-2">
+          ${list.map((q, i) => `
+            <button type="button" class="card quiz-pick" data-i="${i}">
+              <span class="count">문제 ${asList(q["문제들"]).length}개</span>
+              <span class="quiz-title">${escapeHtml(q["퀴즈이름"] || `퀴즈 ${i + 1}`)}</span>
+              <span>${escapeHtml(q["설명"] || "")}</span>
+            </button>`).join("")}
+        </div>`
+        : `<p class="ws-hint">이 주제의 퀴즈를 준비하고 있어요.</p>`;
+      holder.querySelectorAll(".quiz-pick").forEach(b => {
+        b.addEventListener("click", () => runQuiz(holder, list[Number(b.dataset.i)], () => {
+          draw();
+          area.scrollIntoView({ behavior: "smooth", block: "start" });
+        }));
+      });
+    }
+    draw();
+  }
+
+  /* 1) 대주제 폴더 목록 */
+  function showTopics() {
+    desc.textContent = "내 학년을 고르고, 공부할 주제 폴더를 눌러 보세요. 폴더 안에 차시별 소주제 폴더가 들어 있어요.";
     const topics = topicsOf(grade);
     if (!topics.length) {
       body.innerHTML = `<div class="notice"><h2>아직 ${grade}학년 자료가 없어요</h2>
@@ -284,37 +337,54 @@ startPage("materials", async (main, site) => {
     }
     body.innerHTML = `
       <div class="topic-grid">
-        ${topics.map((t, i) => {
-          const ls = lessonsIn(grade, t);
-          const slides = ls.filter(l => slidesOf(l, grade).length).length;
-          const ws = ls.filter(hasWorksheet).length;
-          const qz = quizzesIn(grade, t).length;
-          return `
-            <a class="topic-card t${i % 5}" href="#topic=${encodeURIComponent(t)}">
-              <span class="topic-icon" aria-hidden="true">📁</span>
-              <span class="topic-name">${escapeHtml(t)}</span>
-              <span class="topic-meta">
-                <span>${icon("computer")} 프레젠테이션 ${slides}</span>
-                <span>${icon("memo")} 활동지 ${ws}</span>
-                <span>${icon("question")} 퀴즈 ${qz}</span>
-              </span>
-            </a>`;
-        }).join("")}
+        ${topics.map((t, i) => `
+          <a class="topic-card t${i % 5}" href="${hashFor(t)}">
+            <span class="topic-icon" aria-hidden="true">📁</span>
+            <span class="topic-name">${escapeHtml(t)}</span>
+            <span class="topic-sub">소주제 폴더 ${subsOf(grade, t).length}개</span>
+            ${metaHtml(lessonsIn(grade, t), allQuizzesIn(grade, t).length)}
+          </a>`).join("")}
       </div>`;
   }
 
-  /* 2) 폴더 안: 차시별 프레젠테이션 + 활동지, 그 아래 퀴즈 */
-  function showFolder(topic) {
-    const ls = lessonsIn(grade, topic);
-    if (!ls.length) { history.replaceState(null, "", location.pathname + location.search); showFolders(); return; }
-    const qz = quizzesIn(grade, topic);
-    desc.textContent = "차시마다 프레젠테이션을 보고 활동지를 작성한 뒤, 맨 아래 퀴즈로 복습해요.";
-
+  /* 2) 대주제 폴더 안: 소주제 폴더들 + 대주제 전체 퀴즈 */
+  function showTopic(topic) {
+    const subs = subsOf(grade, topic);
+    if (!subs.length) { history.replaceState(null, "", location.pathname + location.search); showTopics(); return; }
+    const qz = quizzesIn(grade, topic, "");
+    desc.textContent = "소주제 폴더를 열어 프레젠테이션을 보고 활동지를 작성해요. 다 배우면 아래 퀴즈로 복습해요.";
     body.innerHTML = `
-      <nav class="crumbs" aria-label="현재 위치">
-        <a href="#" class="btn secondary crumb-back">← 주제 목록</a>
-        <span class="crumb-now">📂 ${grade}학년 · ${escapeHtml(topic)}</span>
-      </nav>
+      ${crumbs(topic)}
+      <div class="topic-grid sub-grid">
+        ${subs.map((s, i) => {
+          const ls = lessonsIn(grade, topic, s);
+          const nums = ls.map(l => l["차시번호"]).filter(Boolean).join(" · ");
+          return `
+            <a class="topic-card sub-card t${(i + 1) % 5}" href="${hashFor(topic, s)}">
+              <span class="topic-icon" aria-hidden="true">📂</span>
+              ${nums ? `<span class="tag">${escapeHtml(nums)}차시</span>` : ""}
+              <span class="topic-name">${escapeHtml(s)}</span>
+              ${metaHtml(ls, quizzesIn(grade, topic, s).length)}
+            </a>`;
+        }).join("")}
+      </div>
+      ${qz.length ? `
+        <section class="card quiz-part" id="quiz-area">
+          <div class="part-head"><strong>${icon("question")} ${escapeHtml(topic)} 정리 퀴즈</strong></div>
+          <div id="quiz-holder"></div>
+        </section>` : ""}`;
+    if (qz.length) mountQuizzes(body.querySelector("#quiz-holder"), qz, body.querySelector("#quiz-area"));
+    window.scrollTo({ top: 0 });
+  }
+
+  /* 3) 소주제 폴더 안: 차시별 프레젠테이션 + 활동지, 소주제 퀴즈 */
+  function showSub(topic, sub) {
+    const ls = lessonsIn(grade, topic, sub);
+    if (!ls.length) { history.replaceState(null, "", location.pathname + location.search + hashFor(topic)); showTopic(topic); return; }
+    const qz = quizzesIn(grade, topic, sub);
+    desc.textContent = "프레젠테이션을 보고 활동지를 작성해 보세요.";
+    body.innerHTML = `
+      ${crumbs(topic, sub)}
       <div class="folder-body">
         ${ls.map(l => {
           const id = String(l["차시번호"] || "");
@@ -338,48 +408,25 @@ startPage("materials", async (main, site) => {
               ${worksheetHtml(l, lessons.indexOf(l))}
             </article>`;
         }).join("")}
-
-        <section class="card quiz-part" id="quiz-area">
-          <div class="part-head"><strong>${icon("question")} 퀴즈로 복습하기</strong></div>
-          <div id="quiz-holder"></div>
-        </section>
+        ${qz.length ? `
+          <section class="card quiz-part" id="quiz-area">
+            <div class="part-head"><strong>${icon("question")} 퀴즈로 복습하기</strong></div>
+            <div id="quiz-holder"></div>
+          </section>` : ""}
       </div>`;
-
-    body.querySelector(".crumb-back").addEventListener("click", e => {
-      e.preventDefault();
-      location.hash = "";
-    });
     bindWorksheetToggles(body);
-
-    const holder = body.querySelector("#quiz-holder");
-    function quizList() {
-      holder.innerHTML = qz.length ? `
-        <div class="grid cols-2">
-          ${qz.map((q, i) => `
-            <button type="button" class="card quiz-pick" data-i="${i}">
-              <span class="count">문제 ${asList(q["문제들"]).length}개</span>
-              <span class="quiz-title">${escapeHtml(q["퀴즈이름"] || `퀴즈 ${i + 1}`)}</span>
-              <span>${escapeHtml(q["설명"] || "")}</span>
-            </button>`).join("")}
-        </div>`
-        : `<p class="ws-hint">이 주제의 퀴즈를 준비하고 있어요.</p>`;
-      holder.querySelectorAll(".quiz-pick").forEach(b => {
-        b.addEventListener("click", () => runQuiz(holder, qz[Number(b.dataset.i)], () => {
-          quizList();
-          body.querySelector("#quiz-area").scrollIntoView({ behavior: "smooth", block: "start" });
-        }));
-      });
-    }
-    quizList();
+    if (qz.length) mountQuizzes(body.querySelector("#quiz-holder"), qz, body.querySelector("#quiz-area"));
     window.scrollTo({ top: 0 });
   }
 
   function render() {
-    const topic = hashTopic();
-    if (topic) showFolder(topic); else showFolders();
+    const { topic, sub } = readHash();
+    if (topic && sub) showSub(topic, sub);
+    else if (topic) showTopic(topic);
+    else showTopics();
   }
 
-  // 홈의 '수업 자료 보러 가기'(#lesson-학년-차시번호)로 들어오면 그 차시가 든 폴더를 열고 강조합니다.
+  // 홈의 '수업 자료 보러 가기'(#lesson-학년-차시번호)로 들어오면 그 차시가 든 소주제 폴더를 열고 강조합니다.
   let jumpTo = "";
   const lessonHash = location.hash.match(/^#lesson-(\d+)-(.+)$/);
   if (lessonHash) {
@@ -387,7 +434,7 @@ startPage("materials", async (main, site) => {
     const lesson = lessons.find(l => inGrade(l, g) && String(l["차시번호"]) === decodeURIComponent(lessonHash[2]));
     if (lesson) {
       jumpTo = `lesson-${g}-${lesson["차시번호"]}`;
-      history.replaceState(null, "", `${location.pathname}?grade=${g}#topic=${encodeURIComponent(topicOf(lesson))}`);
+      history.replaceState(null, "", `${location.pathname}?grade=${g}${hashFor(topicOf(lesson), subOf(lesson))}`);
     }
   }
 
@@ -398,8 +445,8 @@ startPage("materials", async (main, site) => {
     g => {
       const changed = grade !== null && grade !== g;
       grade = g;
-      // 학년을 바꾸면 폴더 목록으로 돌아갑니다.
-      if (changed && hashTopic()) { history.replaceState(null, "", location.pathname + location.search); }
+      // 학년을 바꾸면 주제 목록으로 돌아갑니다.
+      if (changed && readHash().topic) history.replaceState(null, "", location.pathname + location.search);
       render();
     }
   );

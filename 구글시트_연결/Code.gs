@@ -145,3 +145,12 @@ function clean_(value) {
 function reply_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
+
+// 편집기에서 이 함수를 한 번 실행하면 구글 드라이브(사진 저장) 권한을 허용하는 창이 나옵니다.
+// 권한 창에서 "구글 드라이브"와 "스프레드시트" 항목을 모두 체크한 뒤 [계속]을 누르세요.
+function checkPermissions() {
+  const folder = folder_(PHOTO_ROOT, "권한 확인");
+  Logger.log("드라이브 권한 OK: " + folder.getName());
+  folder.setTrashed(true);
+  Logger.log("시트 권한 OK: " + SpreadsheetApp.getActiveSpreadsheet().getName());
+}
