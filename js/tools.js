@@ -1,5 +1,5 @@
 /* =========================================================
-   수업 도구 (모든 페이지 오른쪽 아래 🛠 버튼)
+   수업 도구 (교사 모드를 켠 컴퓨터에서만 오른쪽 아래 🛠 버튼이 보입니다)
    - 🔍 확대 (ZoomIt처럼): 마우스가 있는 곳을 크게. 휠로 배율 조절.
    - ✏️ 판서: 화면 위에 펜·형광펜·화살표·도장(①②③ 번호, ★ 별)으로 표시. (확대 중에도 가능)
    - 📸 캡처 (PicPick처럼): 화면을 찍어서 자르기·표시 → 복사하거나 저장.
@@ -9,6 +9,13 @@
    ========================================================= */
 (function () {
   "use strict";
+
+  /* ---------- 교사 모드 (수업 도구는 선생님 컴퓨터에서만 보입니다) ----------
+     켜기: 키보드 Ctrl+Alt+T  또는  주소 끝에 #teacher  → data/site.json의 "교사암호" 입력
+     한 번 켜면 그 컴퓨터(브라우저)에서는 계속 켜져 있고, 🛠 메뉴의 [🔒 교사 모드 끄기]로 끕니다. */
+  const TEACHER_KEY = "artclass-teacher";
+  const isTeacher = () => { try { return localStorage.getItem(TEACHER_KEY) === "1"; } catch (e) { return false; } };
+  document.documentElement.classList.toggle("tl-teacher", isTeacher());
 
   /* ---------- 페이지 내용을 한 상자로 묶기 (확대할 때 도구는 그대로 두려고) ---------- */
   const root = document.createElement("div");
@@ -33,10 +40,23 @@
   /* ---------- 그리기 공통 (판서·캡처 편집기에서 함께 씀) ---------- */
   function strokeStyle(ctx, mode, color, size) {
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.globalCompositeOperation = mode === "eraser" ? "destination-out" : "source-over";
-    ctx.globalAlpha = mode === "marker" ? 0.4 : 1;
+    // 형광펜은 '곱하기'로 칠해 아래 글씨가 그대로 또렷하게 보입니다.
+    ctx.globalCompositeOperation = mode === "eraser" ? "destination-out" : mode === "marker" ? "multiply" : "source-over";
+    ctx.globalAlpha = mode === "marker" ? 0.45 : 1;
     ctx.strokeStyle = color;
     ctx.lineWidth = mode === "marker" ? size * 3 : mode === "eraser" ? size * 4 : size;
+  }
+  // 형광펜: 지나온 길 전체를 한 번에 칠해서 겹친 곳에 진한 점이 생기지 않게 합니다.
+  function strokePath(ctx, pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    if (pts.length === 1) ctx.lineTo(pts[0][0] + .01, pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    if (pts.length > 1) ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    ctx.stroke();
   }
   function resetStyle(ctx) { ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; }
   function drawArrow(ctx, x1, y1, x2, y2, color, width) {
@@ -99,6 +119,7 @@
       <button type="button" data-tool="draw" title="판서 (Alt+2)">✏️<span>판서</span></button>
       <button type="button" data-tool="capture" title="캡처 (Alt+3)">📸<span>캡처</span></button>
       <button type="button" data-tool="timer" title="타이머 (Alt+4)">⏱️<span>타이머</span></button>
+      <button type="button" data-tool="lock" class="tl-lock" title="이 컴퓨터에서 수업 도구 숨기기">🔒<span>교사 모드 끄기</span></button>
     </div>
     <button type="button" class="tl-main" id="tl-main" aria-expanded="false" aria-controls="tl-menu" title="수업 도구">🛠<span>수업 도구</span></button>`;
   document.body.appendChild(dock);
@@ -114,6 +135,7 @@
     if (t === "draw") toggleDraw();
     if (t === "capture") startCapture();
     if (t === "timer") toggleTimer();
+    if (t === "lock") teacherOff();
   }));
   function markActive() {
     dock.querySelector('[data-tool="zoom"]').classList.toggle("on", zoom.on);
@@ -249,7 +271,12 @@
     if (draw.mode === "star") { drawStar(bctx, x, y, stampR() * 1.25, draw.color); return; }
     draw.drawing = true; draw.last = [x, y]; draw.start = [x, y];
     board.setPointerCapture(e.pointerId);
-    if (draw.mode === "arrow") { draw.base = bctx.getImageData(0, 0, board.width, board.height); return; }
+    if (draw.mode === "arrow" || draw.mode === "marker") {
+      draw.base = bctx.getImageData(0, 0, board.width, board.height);
+      draw.pts = [[x, y]];
+      if (draw.mode === "marker") { strokeStyle(bctx, "marker", draw.color, draw.size); strokePath(bctx, draw.pts); }
+      return;
+    }
     strokeStyle(bctx, draw.mode, draw.color, draw.size);
     bctx.beginPath(); bctx.moveTo(x, y); bctx.lineTo(x + .01, y); bctx.stroke();
   });
@@ -259,6 +286,13 @@
     if (draw.mode === "arrow") {
       bctx.putImageData(draw.base, 0, 0);
       drawArrow(bctx, draw.start[0], draw.start[1], x, y, draw.color, Math.max(3, draw.size * 0.8));
+      return;
+    }
+    if (draw.mode === "marker") {
+      draw.pts.push([x, y]);
+      bctx.putImageData(draw.base, 0, 0);
+      strokeStyle(bctx, "marker", draw.color, draw.size);
+      strokePath(bctx, draw.pts);
       return;
     }
     strokeStyle(bctx, draw.mode, draw.color, draw.size);
@@ -380,8 +414,10 @@
         return;
       }
       snapshot();
-      if (ed.mode === "rect" || ed.mode === "arrow") {
+      if (ed.mode === "rect" || ed.mode === "arrow" || ed.mode === "marker") {
         ed.base = history[history.length - 1].img;
+        ed.pts = [p];
+        if (ed.mode === "marker") { strokeStyle(ctx, "marker", ed.color, 5 * lineScale()); strokePath(ctx, ed.pts); }
       } else {
         strokeStyle(ctx, ed.mode, ed.color, 5 * lineScale());
         ctx.beginPath(); ctx.moveTo(...ed.start); ctx.lineTo(ed.start[0] + .01, ed.start[1]); ctx.stroke();
@@ -391,6 +427,14 @@
       if (!ed.start) return;
       const p = toImg(e);
       if (ed.mode === "crop") { placeCrop({ clientX: ed.startClient[0], clientY: ed.startClient[1] }, e); return; }
+      if (ed.mode === "marker") {
+        ed.pts.push(p);
+        resetStyle(ctx);
+        ctx.drawImage(ed.base, 0, 0);
+        strokeStyle(ctx, "marker", ed.color, 5 * lineScale());
+        strokePath(ctx, ed.pts);
+        return;
+      }
       if (ed.mode === "rect" || ed.mode === "arrow") {
         resetStyle(ctx);
         ctx.drawImage(ed.base, 0, 0);
@@ -640,7 +684,7 @@
   // 다른 페이지에서 켜 둔 타이머 이어서 보여 주기
   try {
     const s = JSON.parse(sessionStorage.getItem(TKEY) || "null");
-    if (s) {
+    if (s && isTeacher()) {
       tm.total = s.total || 300;
       tm.left = s.endAt ? Math.max(0, (s.endAt - Date.now()) / 1000) : (s.left ?? tm.total);
       timerBox.hidden = false;
@@ -655,7 +699,63 @@
   } catch (e) { /* 무시 */ }
 
   /* ---------- 단축키 ---------- */
+  /* ---------- 교사 모드 켜기/끄기 ---------- */
+  function teacherOff() {
+    toggleZoom(false); toggleDraw(false); toggleTimer(false);
+    menu.hidden = true;
+    mainBtn.setAttribute("aria-expanded", "false");
+    try { localStorage.removeItem(TEACHER_KEY); } catch (e) {}
+    document.documentElement.classList.remove("tl-teacher");
+    say("🔒 교사 모드를 껐어요. 다시 켜려면 Ctrl+Alt+T", 3500);
+  }
+  function teacherOn() {
+    try { localStorage.setItem(TEACHER_KEY, "1"); } catch (e) {}
+    document.documentElement.classList.add("tl-teacher");
+    say("🛠 교사 모드가 켜졌어요! 오른쪽 아래 [수업 도구]를 눌러 보세요.", 3500);
+  }
+  function askTeacher() {
+    if (isTeacher()) { say("이미 교사 모드예요. 오른쪽 아래 [🛠 수업 도구]를 눌러 보세요."); return; }
+    if (document.querySelector(".tl-unlock")) return;
+    const box = document.createElement("div");
+    box.className = "tl-unlock";
+    box.innerHTML = `
+      <form class="tl-unlock-card" role="dialog" aria-modal="true" aria-label="교사 모드 켜기">
+        <h2>🔐 교사 모드</h2>
+        <p>선생님 암호를 입력하면 이 컴퓨터에서 수업 도구(확대·판서·캡처·타이머)를 쓸 수 있어요.</p>
+        <input type="password" autocomplete="off" placeholder="교사 암호" aria-label="교사 암호" required>
+        <p class="tl-unlock-msg" role="alert"></p>
+        <div class="tl-unlock-row">
+          <button type="button" data-u="cancel">취소</button>
+          <button type="submit" class="tl-primary">확인</button>
+        </div>
+      </form>`;
+    document.body.appendChild(box);
+    const form = box.querySelector("form"), input = box.querySelector("input"), msg = box.querySelector(".tl-unlock-msg");
+    const close = () => {
+      box.remove();
+      if (location.hash === "#teacher") history.replaceState(null, "", location.pathname + location.search);
+    };
+    box.querySelector('[data-u="cancel"]').addEventListener("click", close);
+    box.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      let code = "";
+      try {
+        const site = await (await fetch("data/site.json?v=" + Date.now(), { cache: "no-store" })).json();
+        code = String(site["교사암호"] || "").trim();
+      } catch (err) { msg.textContent = "설정 파일을 읽지 못했어요. 잠시 뒤 다시 해 주세요."; return; }
+      if (!code) { msg.textContent = "data/site.json에 \"교사암호\"를 먼저 정해 주세요."; return; }
+      if (input.value.trim() === code) { close(); teacherOn(); }
+      else { msg.textContent = "암호가 맞지 않아요."; input.select(); }
+    });
+    setTimeout(() => input.focus(), 30);
+  }
+  if (location.hash === "#teacher") setTimeout(askTeacher, 300);
+  window.addEventListener("hashchange", () => { if (location.hash === "#teacher") askTeacher(); });
+
   document.addEventListener("keydown", e => {
+    if (e.ctrlKey && e.altKey && !e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); askTeacher(); return; }
+    if (!isTeacher()) return;
     if (document.querySelector(".tl-editor")) return;
     if (e.altKey && !e.ctrlKey && !e.shiftKey) {
       if (e.key === "1") { e.preventDefault(); toggleZoom(); }

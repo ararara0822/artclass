@@ -666,3 +666,20 @@ html.tl-capturing .tl-dock, html.tl-capturing .tl-toast, html.tl-capturing .tl-p
 html.tl-zooming .tl-timer { transform: none; }
 html.tl-zooming .tl-timer.big { transform: translate(-50%, -50%); }
 @media print { .tl-timer { display: none; } }
+
+/* 교사 모드: 수업 도구는 교사 모드를 켠 컴퓨터에서만 보입니다 */
+html:not(.tl-teacher) .tl-dock,
+html:not(.tl-teacher) .tl-timer,
+html:not(.tl-teacher) .tl-penbar,
+html:not(.tl-teacher) .tl-board { display: none !important; }
+.tl-menu .tl-lock { font-size: .82rem; color: var(--muted); }
+.tl-unlock { position: fixed; inset: 0; z-index: 2300; background: rgba(30, 32, 44, .55); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.tl-unlock-card { background: #fff; border-radius: 22px; padding: 1.4rem 1.5rem 1.2rem; width: min(380px, 100%); box-shadow: 0 16px 40px rgba(0, 0, 0, .3); }
+.tl-unlock-card h2 { margin: 0 0 .4rem; }
+.tl-unlock-card p { margin: 0 0 .8rem; color: var(--muted); font-size: .95rem; }
+.tl-unlock-card input { width: 100%; font: inherit; font-size: 1.1rem; padding: .6rem .8rem; border: 2px solid var(--line); border-radius: 12px; }
+.tl-unlock-card input:focus { outline: none; border-color: var(--primary); }
+.tl-unlock-msg { min-height: 1.3em; color: var(--wrong) !important; font-weight: 700; margin: .4rem 0 .6rem !important; }
+.tl-unlock-row { display: flex; justify-content: flex-end; gap: .5rem; }
+.tl-unlock-row button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: .5rem 1.1rem; }
+.tl-unlock-row .tl-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
