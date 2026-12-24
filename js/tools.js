@@ -754,14 +754,14 @@
   window.addEventListener("hashchange", () => { if (location.hash === "#teacher") askTeacher(); });
 
   document.addEventListener("keydown", e => {
-    if (e.ctrlKey && e.altKey && !e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); askTeacher(); return; }
+    if (e.ctrlKey && e.altKey && !e.shiftKey && (e.code === "KeyT" || e.key.toLowerCase() === "t")) { e.preventDefault(); askTeacher(); return; }
     if (!isTeacher()) return;
     if (document.querySelector(".tl-editor")) return;
     if (e.altKey && !e.ctrlKey && !e.shiftKey) {
-      if (e.key === "1") { e.preventDefault(); toggleZoom(); }
-      if (e.key === "2") { e.preventDefault(); toggleDraw(); }
-      if (e.key === "3") { e.preventDefault(); startCapture(); }
-      if (e.key === "4") { e.preventDefault(); toggleTimer(); }
+      if ((e.code === "Digit1" || e.key === "1")) { e.preventDefault(); toggleZoom(); }
+      if ((e.code === "Digit2" || e.key === "2")) { e.preventDefault(); toggleDraw(); }
+      if ((e.code === "Digit3" || e.key === "3")) { e.preventDefault(); startCapture(); }
+      if ((e.code === "Digit4" || e.key === "4")) { e.preventDefault(); toggleTimer(); }
     }
     if (e.key === "Escape") {
       if (draw.on) toggleDraw(false);
