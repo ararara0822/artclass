@@ -555,3 +555,15 @@ body.no-scroll { overflow: hidden; }
   .hero-qr .qr-box { width: 80px; }
 }
 @media (max-width: 699px) { .hero.has-qr { justify-content: space-between; } }
+/* 1/2 크기 마무리: 줄 간격·QR 크기 다듬기 */
+.hero { padding: .7rem 1.1rem; }
+.hero-badge { line-height: 1.3; }
+.hero-badge img { width: 1em; height: 1em; vertical-align: -.1em; }
+.hero h1 { line-height: 1.1; }
+.hero p { max-width: none; line-height: 1.35; }
+.hero-qr .qr-box { width: 62px; }
+.hero-qr-label { line-height: 1.2; }
+@media (min-width: 700px) {
+  .hero { padding: .75rem 1.8rem; }
+  .hero-qr .qr-box { width: 66px; }
+}
