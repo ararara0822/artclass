@@ -103,11 +103,6 @@ function worksheetHtml(lesson, key) {
 
   return `
     <div class="part ws-part">
-      <div class="part-head">
-        <strong>${icon("memo")} 활동지</strong>
-        ${info && link ? `<span class="ws-badge ws-${type}">${info.badge}</span>` : ""}
-      </div>
-      ${info && info.hint && link ? `<small class="ws-hint">${info.hint}</small>` : ""}
       <div class="btn-row ws-buttons">${writeBtn}${pdfBtn}</div>
       ${info && info.inline && embed ? `
         <div class="ws-panel" id="ws-panel-${key}" hidden ${siteForm ? `data-form="${escapeHtml(siteForm)}"` : ""}

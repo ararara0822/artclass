@@ -244,7 +244,7 @@ h3 { font-size: 1.25rem; line-height: 1.4; }
 .ws-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
 .ws-item .info { display: flex; flex-direction: column; gap: .25rem; min-width: 0; flex: 1 1 280px; }
 .ws-item .info strong { font-size: 1.15rem; }
-.ws-buttons { justify-content: flex-end; }
+.ws-buttons { justify-content: flex-start; }
 .ws-hint { color: var(--muted); font-size: .9rem; }
 
 /* 활동지 방식 표시 (캔바 / 구글 폼 / 패들렛) */
