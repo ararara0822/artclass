@@ -89,8 +89,8 @@ function sendVote(endpoint, data) {
   });
 }
 
-startPage("vote", async (main, site) => {
+startPage("vote", async main => {
   const [vote, reading] = await Promise.all([loadData("vote.json"), loadData("reading.json")]);
-  document.title = `${vote["제목"]} | ${site["사이트이름"] || "미술실"}`;
+  document.title = vote["제목"];
   renderVote(main, vote, reading["제출주소"], sendVote);
 });
