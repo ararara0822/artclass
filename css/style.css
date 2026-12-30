@@ -683,3 +683,25 @@ html:not(.tl-teacher) .tl-board { display: none !important; }
 .tl-unlock-row { display: flex; justify-content: flex-end; gap: .5rem; }
 .tl-unlock-row button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: .5rem 1.1rem; }
 .tl-unlock-row .tl-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ---------- 분장놀이 우수팀 투표 ---------- */
+.vt-classes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.4rem; }
+.vt-class { min-height: 52px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.vt-class[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.vt-teams { border: 0; margin: 0 0 1.2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 320px)); gap: 1rem; }
+.vt-teams legend { padding: 0; margin-bottom: .8rem; font-size: 1.25rem; font-weight: 800; }
+.vt-card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 4px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.vt-card input { position: absolute; bottom: .75rem; left: .8rem; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--primary); }
+.vt-card img, .vt-nophoto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.vt-nophoto { display: grid; place-items: center; background: var(--soft-bg); color: var(--muted); font-weight: 700; }
+.vt-name { flex: 1; padding: .7rem 1rem .7rem 2.8rem; font-size: 1.15rem; font-weight: 800; line-height: 1.35; }
+.vt-card:has(input:checked) { border-color: var(--primary); }
+.vt-card:has(input:checked) .vt-name { background: var(--primary-soft); color: var(--primary-dark); }
+.vt-card:has(input:focus-visible) { outline: 4px solid var(--blue); outline-offset: 3px; }
+.vt-actions { padding: .8rem 0; }
+.vt-actions .btn { width: 100%; max-width: 660px; }
+.vt-source { color: var(--muted); font-size: .8rem; }
+@media (max-width: 700px) {
+  .vt-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .vt-name { padding: .6rem .5rem .6rem 2.5rem; font-size: .95rem; }
+}
