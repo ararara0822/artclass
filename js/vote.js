@@ -67,8 +67,7 @@ function renderVote(main, vote, endpoint, send) {
     show(false, "투표를 보내는 중이에요…");
     try {
       await send(endpoint, {
-        "종류": "활동지", "시트이름": vote["시트이름"], "항목": ["우수팀"],
-        "답": { "우수팀": label(team) }, "사진": []
+        "종류": "투표", "우수팀": label(team)
       });
       try { localStorage.setItem(key, label(team)); } catch (err) { /* 저장 불가 환경 */ }
       drawDone(label(team));
@@ -90,7 +89,7 @@ function sendVote(endpoint, data) {
 }
 
 startPage("vote", async main => {
-  const [vote, reading] = await Promise.all([loadData("vote.json"), loadData("reading.json")]);
+  const vote = await loadData("vote.json");
   document.title = vote["제목"];
-  renderVote(main, vote, reading["제출주소"], sendVote);
+  renderVote(main, vote, vote["제출주소"], sendVote);
 });

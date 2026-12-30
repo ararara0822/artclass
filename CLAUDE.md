@@ -54,6 +54,8 @@
 | `js/home.js`, `js/gallery.js`, `js/reading.js` | 홈, 갤러리, 독서 활동 |
 | `worksheets.html`, `quiz.html` | 예전 주소를 수업 자료로 보내는 용도. 지우지 않음 |
 | `구글시트_연결/Code.gs` | 제출 내용을 받는 Google Apps Script 코드의 사본 |
+| `vote.html`, `js/vote.js`, `data/vote.json` | 분장놀이 우수팀 투표(메뉴에 없고 주소로만 열림). 학번·이름은 받지 않음 |
+| `구글시트_연결/투표_Code.gs` | 투표를 받는 코드의 사본. 독서 활동과 다른 시트·다른 제출 주소를 씀 |
 
 ## 5. 제출 기능에서 주의할 점
 
