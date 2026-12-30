@@ -29,6 +29,7 @@ function renderVote(main, vote, endpoint, send) {
   if (done) { drawDone(done); return; }
 
   const sources = teams.filter(t => t["사진"] && t["출처"]).map(t => escapeHtml(t["출처"]));
+  const others = teams.filter(t => t["사진"] && t["다른출처"]).map(t => `${escapeHtml(t["이름"])}: ${escapeHtml(t["다른출처"])}`);
   body.innerHTML = `
     <form novalidate>
       <fieldset class="vt-teams">
@@ -45,6 +46,7 @@ function renderVote(main, vote, endpoint, send) {
       <div class="sf-msg" role="status" aria-live="polite"></div>
       <div class="vt-actions"><button type="submit" class="btn" ${canSend ? "" : "disabled"}>투표하기</button></div>
       ${sources.length ? `<p class="vt-source">유물 사진: 국립중앙박물관, 공공누리 제1유형(출처표시), 일부는 잘라 씀. ${sources.join(", ")}</p>` : ""}
+      ${others.length ? `<p class="vt-source">${others.join("<br>")}</p>` : ""}
     </form>`;
 
   const form = body.querySelector("form");
